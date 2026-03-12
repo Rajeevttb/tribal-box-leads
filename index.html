@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Tribal Box — Lead Intelligence Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);padding:30px 40px;border-bottom:2px solid #e94560}
+.header h1{font-size:28px;color:#fff;font-weight:700;letter-spacing:1px}
+.header .sub{color:#e94560;font-size:14px;margin-top:5px;letter-spacing:2px;text-transform:uppercase}
+.header .date{color:#888;font-size:13px;margin-top:8px}
+.stats-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:15px;padding:25px 40px;background:#111118}
+.stat-card{background:#1a1a28;border-radius:12px;padding:18px;text-align:center;border:1px solid #2a2a3a;transition:transform .2s}
+.stat-card:hover{transform:translateY(-3px);border-color:#e94560}
+.stat-card .num{font-size:32px;font-weight:800;color:#e94560}
+.stat-card .label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-top:5px}
+.funnel{padding:25px 40px;background:#0d0d15}
+.funnel h2{font-size:18px;color:#fff;margin-bottom:15px}
+.funnel-bar{display:flex;align-items:center;gap:0;margin-bottom:10px}
+.funnel-step{height:45px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;position:relative;clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%,15px 50%)}
+.funnel-step:first-child{clip-path:polygon(0 0,calc(100% - 15px) 0,100% 50%,calc(100% - 15px) 100%,0 100%)}
+.funnel-step.s1{background:#e94560;width:40%}
+.funnel-step.s2{background:#c73e54;width:30%}
+.funnel-step.s3{background:#a93748;width:25%}
+.funnel-step.s4{background:#8b303c;width:22%}
+.funnel-step.s5{background:#6d2930;width:20%}
+.controls{padding:20px 40px;background:#111118;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls label{color:#888;font-size:12px;text-transform:uppercase;letter-spacing:1px}
+.filter-btn{padding:8px 18px;border-radius:20px;border:1px solid #333;background:#1a1a28;color:#ccc;cursor:pointer;font-size:12px;transition:all .2s}
+.filter-btn:hover,.filter-btn.active{background:#e94560;color:#fff;border-color:#e94560}
+.search-box{padding:8px 16px;border-radius:20px;border:1px solid #333;background:#1a1a28;color:#fff;font-size:13px;width:250px;outline:none}
+.search-box:focus{border-color:#e94560}
+.view-toggle{margin-left:auto;display:flex;gap:5px}
+.view-btn{padding:8px 14px;border-radius:8px;border:1px solid #333;background:#1a1a28;color:#ccc;cursor:pointer;font-size:18px}
+.view-btn.active{background:#e94560;color:#fff;border-color:#e94560}
+.leads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px;padding:25px 40px}
+.lead-card{background:#1a1a28;border-radius:14px;border:1px solid #2a2a3a;overflow:hidden;transition:all .3s}
+.lead-card:hover{border-color:#e94560;transform:translateY(-4px);box-shadow:0 8px 30px rgba(233,69,96,.15)}
+.lead-card .card-header{padding:18px 20px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #2a2a3a}
+.lead-card .rank{width:36px;height:36px;border-radius:50%;background:#e94560;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff;flex-shrink:0}
+.lead-card .rank.mid{background:#f59e0b}
+.lead-card .rank.low{background:#6b7280}
+.lead-card .company-info{flex:1;margin-left:14px}
+.lead-card .company-name{font-size:18px;font-weight:700;color:#fff}
+.lead-card .industry-tag{display:inline-block;padding:3px 10px;border-radius:12px;background:#2a2a3a;color:#e94560;font-size:11px;margin-top:5px}
+.lead-card .card-body{padding:18px 20px}
+.lead-card .info-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #1f1f2f;font-size:13px}
+.lead-card .info-row .label{color:#888}
+.lead-card .info-row .value{color:#e0e0e0;text-align:right;max-width:60%;word-break:break-all}
+.lead-card .info-row .value a{color:#60a5fa;text-decoration:none}
+.lead-card .info-row .value a:hover{text-decoration:underline}
+.lead-card .signal-box{margin-top:12px;padding:12px;background:#0f0f18;border-radius:10px;border-left:3px solid #e94560}
+.lead-card .signal-box .signal-title{font-size:11px;color:#e94560;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.lead-card .signal-box p{font-size:12px;color:#bbb;line-height:1.5}
+.lead-card .why-box{margin-top:10px;padding:12px;background:#0f0f18;border-radius:10px;border-left:3px solid #10b981}
+.lead-card .why-box .why-title{font-size:11px;color:#10b981;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.lead-card .why-box p{font-size:12px;color:#bbb;line-height:1.5}
+.lead-card .card-footer{padding:14px 20px;background:#141420;display:flex;justify-content:space-between;align-items:center}
+.intent-score{display:flex;align-items:center;gap:8px}
+.intent-score .score-bar{width:100px;height:8px;background:#2a2a3a;border-radius:4px;overflow:hidden}
+.intent-score .score-fill{height:100%;border-radius:4px;transition:width .5s}
+.intent-score .score-fill.high{background:#e94560}
+.intent-score .score-fill.med{background:#f59e0b}
+.intent-score .score-fill.low{background:#6b7280}
+.intent-score .score-num{font-weight:800;font-size:16px}
+.verified-badge{padding:4px 10px;border-radius:12px;background:#064e3b;color:#10b981;font-size:11px;font-weight:600}
+.table-view{display:none;padding:25px 40px;overflow-x:auto}
+.table-view table{width:100%;border-collapse:collapse;font-size:13px}
+.table-view th{background:#1a1a28;color:#e94560;padding:12px 15px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;position:sticky;top:0;border-bottom:2px solid #e94560}
+.table-view td{padding:12px 15px;border-bottom:1px solid #1f1f2f}
+.table-view tr:hover{background:#1a1a28}
+.table-view td a{color:#60a5fa;text-decoration:none}
+.pitch-section{padding:30px 40px;background:#0d0d15}
+.pitch-section h2{font-size:20px;color:#fff;margin-bottom:20px}
+.pitch-card{background:#1a1a28;border-radius:14px;padding:24px;margin-bottom:16px;border:1px solid #2a2a3a}
+.pitch-card .pitch-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.pitch-card .pitch-company{font-size:18px;font-weight:700;color:#fff}
+.pitch-card .pitch-subject{color:#e94560;font-size:14px;font-style:italic;margin-bottom:10px}
+.pitch-card .pitch-body{color:#bbb;font-size:13px;line-height:1.7}
+.footer{padding:20px 40px;background:#111118;border-top:1px solid #2a2a3a;text-align:center;color:#555;font-size:12px}
+@media(max-width:768px){
+.stats-bar{grid-template-columns:repeat(3,1fr)}
+.leads-grid{grid-template-columns:1fr}
+.controls{flex-direction:column;align-items:stretch}
+.search-box{width:100%}
+.header{padding:20px}
+.leads-grid,.controls,.stats-bar,.funnel,.pitch-section,.table-view{padding-left:15px;padding-right:15px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>THE TRIBAL BOX</h1>
+<div class="sub">Lead Intelligence Dashboard</div>
+<div class="date">March 12, 2026 | 5-Agent Pipeline Output | 20 Qualified Leads</div>
+</div>
+
+<div class="stats-bar">
+<div class="stat-card"><div class="num">50</div><div class="label">Discovered</div></div>
+<div class="stat-card"><div class="num">30</div><div class="label">Relevant</div></div>
+<div class="stat-card"><div class="num">25</div><div class="label">Verified</div></div>
+<div class="stat-card"><div class="num">22</div><div class="label">Brand Checked</div></div>
+<div class="stat-card"><div class="num" style="color:#10b981">20</div><div class="label">Final Leads</div></div>
+<div class="stat-card"><div class="num">7.5</div><div class="label">Avg Intent</div></div>
+</div>
+
+<div class="funnel">
+<h2>Pipeline Funnel</h2>
+<div class="funnel-bar">
+<div class="funnel-step s1">50 Raw Leads</div>
+<div class="funnel-step s2">30 Filtered</div>
+<div class="funnel-step s3">25 Verified</div>
+<div class="funnel-step s4">22 Brand OK</div>
+<div class="funnel-step s5">20 Final</div>
+</div>
+</div>
+
+<div class="controls">
+<label>Filter:</label>
+<button class="filter-btn active" onclick="filterLeads('all')">All (20)</button>
+<button class="filter-btn" onclick="filterLeads('high')">Intent 8+ (9)</button>
+<button class="filter-btn" onclick="filterLeads('beauty')">Beauty / Skincare</button>
+<button class="filter-btn" onclick="filterLeads('food')">Food & Beverages</button>
+<button class="filter-btn" onclick="filterLeads('lifestyle')">Lifestyle / Decor</button>
+<button class="filter-btn" onclick="filterLeads('care')">Baby / Pet Care</button>
+<input type="text" class="search-box" placeholder="Search company, city, industry..." onkeyup="searchLeads(this.value)">
+<div class="view-toggle">
+<button class="view-btn active" onclick="toggleView('grid')" title="Card View">&#9638;</button>
+<button class="view-btn" onclick="toggleView('table')" title="Table View">&#9776;</button>
+</div>
+</div>
+
+<div class="leads-grid" id="gridView">
+</div>
+
+<div class="table-view" id="tableView">
+<table>
+<thead>
+<tr>
+<th>#</th><th>Company</th><th>Contact</th><th>Industry</th><th>City</th><th>Website</th><th>Email</th><th>Phone</th><th>Instagram</th><th>Followers</th><th>Intent</th><th>Status</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+
+<div class="pitch-section">
+<h2>Recommended Outreach — Top 5 Pitch Angles</h2>
+
+<div class="pitch-card">
+<div class="pitch-header"><span class="pitch-company">1. SkinInspired</span><span class="verified-badge">Priority #1</span></div>
+<div class="pitch-subject">"Congratulations on the Series A — ready to make SkinInspired unforgettable?"</div>
+<div class="pitch-body">Reference their Series A raise and marketing expansion plans. Position Tribal Box as the storytelling partner that builds emotional brand narrative beyond "efficacy-first." Highlight Udaipur's artisanal heritage as untapped brand story. Offer a free content audit + 3 quick-win content ideas for their Instagram.</div>
+</div>
+
+<div class="pitch-card">
+<div class="pitch-header"><span class="pitch-company">2. Sweet Karam Coffee</span><span class="verified-badge">Priority #2</span></div>
+<div class="pitch-subject">"From Chennai kitchens to India's screens — let's tell Sweet Karam's story"</div>
+<div class="pitch-body">Lead with FAST42 recognition and the challenge of taking a regional brand national. Position as the team that translates authentic South Indian food culture into pan-India content. Offer a sample video script showing how a 60-second reel captures the "amma's kitchen" feeling. Heritage + family recipes = untapped storytelling gold.</div>
+</div>
+
+<div class="pitch-card">
+<div class="pitch-header"><span class="pitch-company">3. Perfora</span><span class="verified-badge">Priority #3</span></div>
+<div class="pitch-subject">"Oral care is boring. Your brand doesn't have to be."</div>
+<div class="pitch-body">Bold, direct approach. Acknowledge oral care brands typically struggle with storytelling, then show how Perfora's design-forward approach creates an opportunity to be the "Apple of oral care" in content. Offer 3 content concepts that would make oral care exciting on Instagram.</div>
+</div>
+
+<div class="pitch-card">
+<div class="pitch-header"><span class="pitch-company">4. DecorTwist</span><span class="verified-badge">Priority #4</span></div>
+<div class="pitch-subject">"Your products are beautiful — your content should be too"</div>
+<div class="pitch-body">Direct but complimentary. Reference their impressive 17% repeat purchase rate and suggest that with right content strategy, they could dramatically increase top-of-funnel awareness. Offer a free before/after content mockup for one product category.</div>
+</div>
+
+<div class="pitch-card">
+<div class="pitch-header"><span class="pitch-company">5. Wiggles.in</span><span class="verified-badge">Priority #5</span></div>
+<div class="pitch-subject">"Pet parents don't buy products — they buy stories"</div>
+<div class="pitch-body">Lead with emotion. Reference the booming pet care market and how Wiggles has the product range but needs content to match the emotional connection pet parents feel. Offer a sample 30-second video concept featuring a real pet care moment.</div>
+</div>
+</div>
+
+<div class="footer">
+The Tribal Box — Lead Intelligence Dashboard | Generated March 12, 2026 | 5-Agent Pipeline | Data verified across 20+ sources
+</div>
+
+<script>
+const leads = [
+{rank:1,company:"Perfora",contact:"Jatan Bawa & Tushar Khurana",industry:"Oral Care / Personal Care",city:"Gurugram",website:"perforacare.com",email:"hello@perforacare.com",phone:"+91 01143092293",instagram:"@peraboracare",followers:"150K+",signal:"Rapid category expansion in oral care; strong D2C growth; hiring marketing roles",why:"Fast-growing oral care brand needs storytelling to differentiate in crowded personal care market; strong visual content potential",intent:9,status:"Verified",cat:"care"},
+{rank:2,company:"SkinInspired",contact:"Piyush Jain (Founder & CEO)",industry:"Beauty & Skincare",city:"Udaipur",website:"skininspired.in",email:"contact@skininspired.in",phone:"+91 89052 25598",instagram:"@skininspired",followers:"80K+",signal:"Raised INR 24 Cr Series A in 2025; expanding R&D and marketing",why:"Freshly funded skincare brand needs brand storytelling and content strategy to scale post-Series A",intent:9,status:"Verified",cat:"beauty"},
+{rank:3,company:"Sweet Karam Coffee",contact:"Nalini Parthiban & Anand Bharadwaj",industry:"Food & Beverages (South Indian Snacks)",city:"Chennai",website:"sweetkaramcoffee.in",email:"care@sweetkaramcoffee.in",phone:"+91 73580 68806",instagram:"@sweetkaramcoffee",followers:"60K+",signal:"FAST42 2026; expanding to new geographies; $1.5M from Fireside Ventures",why:"Regional food brand going national needs compelling brand narrative and content for pan-India audience",intent:9,status:"Verified",cat:"food"},
+{rank:4,company:"Farmley",contact:"Akash Sharma & Abhishek Agarwal",industry:"Food & Snacks (Dry Fruits)",city:"Noida",website:"farmley.com",email:"wecare@farmley.com",phone:"+91 9899955931",instagram:"@farmleyofficial",followers:"120K+",signal:"Raised $40M in 2025; 81% YoY revenue growth; massive offline expansion",why:"High-growth snacks brand scaling rapidly needs storytelling-led content strategy for brand differentiation",intent:8,status:"Verified",cat:"food"},
+{rank:5,company:"Pilgrim",contact:"Anurag Kedia & Gagandeep Makker",industry:"Beauty & Skincare",city:"Mumbai",website:"discoverpilgrim.com",email:"hello@discoverpilgrim.com",phone:"+91 7400097974",instagram:"@discoverpilgrim",followers:"1.2M+",signal:"INR 204 Cr revenue in 4 years; multi-category expansion; global positioning",why:"Beauty brand with global positioning needs premium content strategy and campaign ideation",intent:8,status:"Verified",cat:"beauty"},
+{rank:6,company:"Mokobara",contact:"Sangeet Agrawal & Navin Parwal",industry:"Bags & Luggage / Lifestyle",city:"Bengaluru",website:"mokobara.com",email:"support@mokobara.com",phone:"+91 7975298840",instagram:"@mokobara",followers:"350K+",signal:"INR 200 Cr revenue; IndiGo collaboration; rapid retail expansion",why:"Premium lifestyle brand with strong aesthetic needs content strategy to scale across channels",intent:8,status:"Verified",cat:"lifestyle"},
+{rank:7,company:"Juicy Chemistry",contact:"Pritesh Asher & Megha Asher",industry:"Beauty & Skincare (Organic)",city:"Coimbatore",website:"juicychemistry.com",email:"sales@juicychemistry.com",phone:"+91 9994222852",instagram:"@juicychemistry",followers:"400K+",signal:"Premium organic positioning; expanding retail; growing international demand",why:"Organic beauty brand with powerful storytelling potential needs content amplification",intent:8,status:"Verified",cat:"beauty"},
+{rank:8,company:"DecorTwist",contact:"Anupam Rajey & Nidhi Bajpai",industry:"Home Decor & Lifestyle",city:"Noida",website:"decortwist.com",email:"contact@decortwist.com",phone:"+91 9599094029",instagram:"@decortwist_india",followers:"50K+",signal:"Raised $200K; INR 12.5 Cr revenue; 17% repeat purchase rate",why:"Growing home decor brand with significant content improvement opportunity; needs social media strategy overhaul",intent:8,status:"Verified",cat:"lifestyle"},
+{rank:9,company:"Wiggles.in",contact:"Anushka Iyer (Founder & CEO)",industry:"Pet Care & Wellness",city:"Pune",website:"wiggles.in",email:"support@wiggles.in",phone:"+91 8431620000",instagram:"@wiggles.in",followers:"180K+",signal:"Pet care market booming; omnichannel expansion; preventive healthcare subscription",why:"Pet care brand with massive emotional storytelling opportunity; content strategy for community building",intent:8,status:"Verified",cat:"care"},
+{rank:10,company:"Arata",contact:"Dhruv Madhok & Dhruv Bhasin",industry:"Personal Care (Natural)",city:"New Delhi",website:"arata.in",email:"info@arata.in",phone:"1800 103 5572",instagram:"@aratazerochemicals",followers:"200K+",signal:"Shark Tank featured; natural/vegan positioning; expanding product lines",why:"Clean beauty brand needs storytelling to communicate values and differentiate in competitive market",intent:7,status:"Verified",cat:"beauty"},
+{rank:11,company:"SuperBottoms",contact:"Pallavi Utagi (Founder & CEO)",industry:"Baby Care / Kids Products",city:"Mumbai",website:"superbottoms.com",email:"care@superbottoms.com",phone:"+91 9820301106",instagram:"@superbottoms",followers:"300K+",signal:"Trusted by 20 Lakh+ parents; eco-friendly positioning; expanding product range",why:"Sustainable baby brand with powerful parent community needs content to scale awareness",intent:7,status:"Verified",cat:"care"},
+{rank:12,company:"Rage Coffee",contact:"Bharat Sethi (Founder & CEO)",industry:"Food & Beverages (Coffee)",city:"New Delhi",website:"ragecoffee.com",email:"help@ragecoffee.com",phone:"+91 81819 59563",instagram:"@ragecoffee",followers:"150K+",signal:"Innovative coffee brand; strong founder-led branding; expanding retail",why:"Coffee brand with bold identity needs content agency to maintain brand voice across channels",intent:7,status:"Verified",cat:"food"},
+{rank:13,company:"Mother Sparsh",contact:"Himanshu Gandhi & Rishu Gandhi",industry:"Baby Care & Personal Care",city:"Panchkula",website:"mothersparsh.com",email:"contact@mothersparsh.com",phone:"1800 121 3694",instagram:"@mothersparsh",followers:"250K+",signal:"INR 150 Cr run rate; ITC acquisition interest; brand transformation phase",why:"Established baby care brand needs storytelling refresh and content strategy for brand evolution",intent:7,status:"Verified",cat:"care"},
+{rank:14,company:"Boba Bhai",contact:"Dhruv Kohli (Founder)",industry:"Food & Beverages (QSR)",city:"Bengaluru",website:"bobabhai.com",email:"care@bobabhai.com",phone:"+91 79756 73970",instagram:"@bobabhaii",followers:"200K+",signal:"Raised INR 40 Cr; Forbes 30 Under 30; rapid outlet expansion",why:"Fast-scaling QSR brand needs social media content and brand storytelling for pan-India expansion",intent:7,status:"Verified",cat:"food"},
+{rank:15,company:"Nestasia",contact:"Aditi Murarka & Anurag Agrawal",industry:"Home Decor & Lifestyle",city:"Kolkata",website:"nestasia.in",email:"info@nestasia.in",phone:"+91 91470 77608",instagram:"@nestasia.in",followers:"300K+",signal:"Raised $8.38M Series A; targeting 30 stores; premium positioning",why:"Premium home decor brand with visual identity needs content strategy for omnichannel growth",intent:7,status:"Verified",cat:"lifestyle"},
+{rank:16,company:"Plum Goodness",contact:"Shankar Prasad (Founder)",industry:"Beauty & Skincare (Vegan)",city:"Mumbai",website:"plumgoodness.com",email:"hello@plumgoodness.com",phone:"+91 750 649 6604",instagram:"@plumgoodness",followers:"1M+",signal:"India's first 100% vegan beauty brand; PETA certified; expanding portfolio",why:"Leading vegan beauty brand needs ongoing content strategy and campaign ideation",intent:7,status:"Verified",cat:"beauty"},
+{rank:17,company:"Bellavita Organic",contact:"Aakash Anand (Founder)",industry:"Fragrance & Personal Care",city:"Gurugram",website:"bellavitaorganic.com",email:"shop@bellavitaorganic.com",phone:"+91 9810154380",instagram:"@bellavitaorganic",followers:"800K+",signal:"D2C perfume brand scaling rapidly; expanding into skincare",why:"Fast-growing fragrance brand needs storytelling and content production for premium differentiation",intent:7,status:"Verified",cat:"beauty"},
+{rank:18,company:"The Whole Truth Foods",contact:"Shashank Mehta (Founder & CEO)",industry:"Food & Snacks (Clean Label)",city:"Mumbai",website:"thewholetruthfoods.com",email:"listen@thewholetruthfoods.com",phone:"+91 7304990955",instagram:"@thewholetruthfoods",followers:"500K+",signal:"Raised $51M Series D; 81% YoY revenue growth; clean-label pioneer",why:"Clean food brand with strongest founder narrative in D2C needs content agency for scaling",intent:7,status:"Verified",cat:"food"},
+{rank:19,company:"Clensta",contact:"Puneet Gupta (Founder & CEO)",industry:"Personal Care / Hygiene",city:"Gurugram",website:"clensta.com",email:"puneet@clensta.com",phone:"+91 124 422 0000",instagram:"@clenstaindia",followers:"80K+",signal:"IIT-Delhi backed innovation; tech-driven personal care; expanding lines",why:"Innovative personal care brand needs storytelling to communicate tech-driven value proposition",intent:6,status:"Verified",cat:"care"},
+{rank:20,company:"Vahdam Teas",contact:"Bala Sarda (Founder & CEO)",industry:"Food & Beverages (Tea)",city:"New Delhi",website:"vahdam.in",email:"help@vahdam.com",phone:"+91 9873032382",instagram:"@vahdamindia",followers:"300K+",signal:"Global expansion; premium Indian tea positioning; international brand presence",why:"Premium tea brand needs content strategy for domestic storytelling while maintaining global appeal",intent:6,status:"Verified",cat:"food"}
+];
+
+function renderCards(data){
+const grid=document.getElementById('gridView');
+grid.innerHTML='';
+data.forEach(l=>{
+const intentClass=l.intent>=8?'high':l.intent>=7?'med':'low';
+const rankClass=l.intent>=8?'':l.intent>=7?' mid':' low';
+grid.innerHTML+=`
+<div class="lead-card" data-cat="${l.cat}" data-intent="${l.intent}" data-search="${(l.company+' '+l.industry+' '+l.city+' '+l.contact).toLowerCase()}">
+<div class="card-header">
+<div class="rank${rankClass}">${l.rank}</div>
+<div class="company-info">
+<div class="company-name">${l.company}</div>
+<span class="industry-tag">${l.industry}</span>
+</div>
+</div>
+<div class="card-body">
+<div class="info-row"><span class="label">Contact</span><span class="value">${l.contact}</span></div>
+<div class="info-row"><span class="label">City</span><span class="value">${l.city}</span></div>
+<div class="info-row"><span class="label">Website</span><span class="value"><a href="https://${l.website}" target="_blank">${l.website}</a></span></div>
+<div class="info-row"><span class="label">Email</span><span class="value"><a href="mailto:${l.email}">${l.email}</a></span></div>
+<div class="info-row"><span class="label">Phone</span><span class="value"><a href="tel:${l.phone}">${l.phone}</a></span></div>
+<div class="info-row"><span class="label">Instagram</span><span class="value">${l.instagram} (${l.followers})</span></div>
+<div class="signal-box">
+<div class="signal-title">Growth Signal</div>
+<p>${l.signal}</p>
+</div>
+<div class="why-box">
+<div class="why-title">Why Tribal Box</div>
+<p>${l.why}</p>
+</div>
+</div>
+<div class="card-footer">
+<div class="intent-score">
+<span class="score-num" style="color:${l.intent>=8?'#e94560':l.intent>=7?'#f59e0b':'#6b7280'}">${l.intent}/10</span>
+<div class="score-bar"><div class="score-fill ${intentClass}" style="width:${l.intent*10}%"></div></div>
+<span style="font-size:11px;color:#888">Intent</span>
+</div>
+<span class="verified-badge">${l.status}</span>
+</div>
+</div>`;
+});
+}
+
+function renderTable(data){
+const tbody=document.getElementById('tableBody');
+tbody.innerHTML='';
+data.forEach(l=>{
+tbody.innerHTML+=`<tr data-cat="${l.cat}" data-intent="${l.intent}" data-search="${(l.company+' '+l.industry+' '+l.city+' '+l.contact).toLowerCase()}">
+<td style="font-weight:700;color:#e94560">${l.rank}</td>
+<td style="font-weight:700;color:#fff">${l.company}</td>
+<td>${l.contact}</td>
+<td>${l.industry}</td>
+<td>${l.city}</td>
+<td><a href="https://${l.website}" target="_blank">${l.website}</a></td>
+<td><a href="mailto:${l.email}">${l.email}</a></td>
+<td>${l.phone}</td>
+<td>${l.instagram}</td>
+<td>${l.followers}</td>
+<td style="font-weight:700;color:${l.intent>=8?'#e94560':l.intent>=7?'#f59e0b':'#6b7280'}">${l.intent}/10</td>
+<td><span class="verified-badge">${l.status}</span></td>
+</tr>`;
+});
+}
+
+function filterLeads(type){
+document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+event.target.classList.add('active');
+let filtered=leads;
+if(type==='high') filtered=leads.filter(l=>l.intent>=8);
+else if(type==='beauty') filtered=leads.filter(l=>l.cat==='beauty');
+else if(type==='food') filtered=leads.filter(l=>l.cat==='food');
+else if(type==='lifestyle') filtered=leads.filter(l=>l.cat==='lifestyle');
+else if(type==='care') filtered=leads.filter(l=>l.cat==='care');
+renderCards(filtered);
+renderTable(filtered);
+}
+
+function searchLeads(q){
+q=q.toLowerCase();
+document.querySelectorAll('.lead-card,.table-view tr[data-search]').forEach(el=>{
+const s=el.getAttribute('data-search')||'';
+el.style.display=s.includes(q)?'':'none';
+});
+}
+
+function toggleView(v){
+document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+event.target.classList.add('active');
+document.getElementById('gridView').style.display=v==='grid'?'grid':'none';
+document.getElementById('tableView').style.display=v==='table'?'block':'none';
+}
+
+renderCards(leads);
+renderTable(leads);
+</script>
+</body>
+</html>
